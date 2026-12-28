@@ -1,0 +1,10 @@
+PickleKit file manifest
+index.html — the whole app
+picklekit-hero.webp — preserve shelf photo (AI-generated)
+picklekit-flatlay.webp — spice flat-lay photo (AI-generated)
+favicon.svg, 404.html, robots.txt, sitemap.xml
+README.md, CHANGELOG.md, CONTRIBUTING.md, FAQ.md
+SALT.md, BRINE.md, OIL.md, SAFETY.md, GLOSSARY.md
+RECIPES.md, STORAGE.md, SECURITY.md
+qa-test.js — headless jsdom QA
+LICENSE (MIT), .nojekyll, .gitignore
