@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PickleKit — Achar, Weighed Right, Kept Safe</title>
+<meta name="description" content="Free Indian pickle companion: batch scaler for mango, lemon, mixed veg, chilli and garlic achar, brine and oil-cover calculators, maturation timeline, jar log, quiz and safety guides. No signup, works offline in your browser.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#faf3e7;--paper2:#f3e7d3;--ink:#2b1a10;--muted:#7a5c44;--bronze:#b07d2b;--amber:#e8a33d;--terra:#c1532e;--chilli:#9e2b1e;--olive:#6b6a2f;--card:#fffaf0;--line:#e4d2b4;--dark:#241207;--radius:20px;--shadow:0 18px 40px rgba(80,45,10,.16)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;line-height:1.08}
+img{max-width:100%;display:block}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:8px}
+/* intro */
+#intro{position:fixed;inset:0;z-index:90;background:radial-gradient(900px 600px at 50% 30%,#4a2408,#1c0d03 70%);color:#f7e8cf;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;transition:opacity .6s,visibility .6s}
+#intro.gone{opacity:0;visibility:hidden}
+.lid{width:104px;height:104px;border-radius:50%;border:10px dashed var(--amber);display:grid;place-items:center;font-size:44px;animation:spin 7s linear infinite;background:rgba(232,163,61,.12)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#intro h1{font-size:clamp(44px,9vw,84px);letter-spacing:.02em}
+#intro h1 span{display:inline-block;opacity:0;transform:translateY(26px);animation:rise .7s forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+#intro p{color:#e9cf9f;max-width:520px}
+.introbar{width:min(320px,80vw);height:6px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+.introbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--terra));animation:fill 2.6s ease forwards}
+@keyframes fill{to{width:100%}}
+#intro small{opacity:.75}
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(250,243,231,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{max-width:1180px;margin:auto;display:flex;align-items:center;gap:18px;padding:13px 20px}
+.logo{font-family:Fraunces,serif;font-weight:900;font-size:26px;color:var(--ink);text-decoration:none}
+.logo b{color:var(--terra)}
+.nav nav{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}
+.nav nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14px}
+.nav nav a:hover{color:var(--terra)}
+main{max-width:1180px;margin:auto;padding:0 20px 70px}
+section{margin-top:56px;scroll-margin-top:84px}
+.eyebrow{text-transform:uppercase;letter-spacing:.18em;font-size:12px;font-weight:800;color:var(--bronze)}
+h2{font-size:clamp(30px,4.6vw,46px);margin:6px 0 8px}
+.lede{color:var(--muted);max-width:720px}
+.helper{background:#f7ecd4;border:1px dashed var(--bronze);border-radius:14px;padding:12px 16px;color:#5f4126;margin:16px 0;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+.btn{background:var(--terra);color:#fff;border:0;border-radius:99px;padding:12px 22px;font-weight:700;transition:transform .2s,background .2s}
+.btn:hover{background:var(--chilli);transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--terra);border:2px solid var(--terra)}
+.btn.small{padding:8px 16px;font-size:14px}
+label{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
+input,select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input[type=range]{padding:0;accent-color:var(--terra)}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:860px){.g2,.g3,.g4{grid-template-columns:1fr}.nav nav{display:none}}
+/* hero */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center;padding-top:44px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(42px,6.4vw,72px);font-weight:900}
+.hero h1 em{color:var(--terra);font-style:normal}
+.hero p{color:var(--muted);font-size:18px;margin:16px 0 22px;max-width:560px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.stat b{font-family:Fraunces,serif;font-size:26px;display:block;color:var(--terra)}
+.stat span{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.heroimg{border-radius:28px;overflow:hidden;box-shadow:var(--shadow);position:relative;min-height:340px}
+.heroimg img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;animation:kenburns 22s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,1.5%)}}
+.heroimg figcaption{position:absolute;left:16px;bottom:16px;background:rgba(36,18,7,.78);color:#f7e8cf;padding:10px 16px;border-radius:12px;font-size:14px;backdrop-filter:blur(6px)}
+/* jar rail */
+.rail{display:flex;gap:18px;overflow-x:auto;padding:10px 4px 22px;scroll-snap-type:x mandatory}
+.jar{scroll-snap-align:start;min-width:238px;max-width:238px;background:linear-gradient(180deg,#fffaf0,#f6e8cd);border:1px solid var(--line);border-radius:18px 18px 26px 26px;padding:20px 18px;text-align:left;position:relative;transition:transform .25s,box-shadow .25s;color:var(--ink)}
+.jar:before{content:"";position:absolute;top:-8px;left:26px;right:26px;height:16px;border-radius:8px;background:repeating-linear-gradient(90deg,var(--bronze) 0 8px,#8a5f1d 8px 16px)}
+.jar:hover{transform:translateY(-6px) rotate(-.6deg)}
+.jar.active{box-shadow:0 0 0 3px var(--terra),var(--shadow)}
+.jar .swatch{height:86px;border-radius:14px;margin:8px 0 14px;display:grid;place-items:center;font-family:Fraunces,serif;font-size:34px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.jar h3{font-size:21px}
+.jar p{color:var(--muted);font-size:14px;margin:6px 0 10px}
+.jar .meta{font-size:13px;font-weight:700;color:var(--bronze)}
+.shelf{height:14px;border-radius:6px;background:linear-gradient(180deg,#8a5a2b,#5f3a16);box-shadow:0 14px 24px rgba(80,45,10,.35);margin-top:-8px}
+/* scale */
+.scale{background:var(--dark);color:#f7e8cf;border-radius:28px;padding:30px;box-shadow:var(--shadow)}
+.scale h2{color:#fff}
+.scale .lede{color:#e9cf9f}
+.scale label{color:#e9cf9f}
+.scale input,.scale select{background:#38200d;border-color:#6b4423;color:#fff}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+@media(max-width:860px){.readout{grid-template-columns:1fr 1fr}}
+.tile{background:rgba(255,250,240,.07);border:1px solid rgba(232,163,61,.35);border-radius:16px;padding:16px}
+.tile b{font-family:Fraunces,serif;font-size:30px;display:block;color:var(--amber)}
+.tile span{font-size:13px;color:#e9cf9f}
+table{width:100%;border-collapse:collapse;margin-top:18px}
+th,td{padding:11px 10px;border-bottom:1px solid rgba(232,163,61,.25);text-align:left}
+th{color:var(--amber);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+td:last-child,th:last-child{text-align:right;font-weight:700}
+.note{margin-top:16px;background:rgba(232,163,61,.13);border-left:4px solid var(--amber);padding:12px 16px;border-radius:10px}
+/* tools */
+.big{font-family:Fraunces,serif;font-size:44px;color:var(--terra);line-height:1}
+.verdict{display:inline-block;padding:6px 14px;border-radius:99px;font-weight:800;font-size:13px;background:#f2dfba;color:#6b4423}
+.verdict.good{background:#e3e6c3;color:#4c4d1c}.verdict.warn{background:#f6cfc0;color:#7c2716}
+.field{margin-bottom:16px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 16px;font-weight:700;color:var(--muted)}
+.seg button.active{background:var(--terra);color:#fff;border-color:var(--terra)}
+/* timeline */
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:24px;position:relative}
+.timeline:before{content:"";position:absolute;left:4%;right:4%;top:26px;height:4px;background:linear-gradient(90deg,var(--amber),var(--terra));border-radius:99px}
+.step{text-align:center;padding:0 10px;position:relative}
+.step i{width:52px;height:52px;border-radius:50%;background:var(--card);border:3px solid var(--terra);display:grid;place-items:center;margin:auto;font-style:normal;font-family:Fraunces,serif;font-weight:900;color:var(--terra);position:relative;z-index:1}
+.step b{display:block;margin-top:10px}
+.step span{color:var(--muted);font-size:14px}
+@media(max-width:860px){.timeline{grid-template-columns:1fr 1fr;gap:22px}.timeline:before{display:none}}
+/* log */
+.item{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.dot{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;font-family:Fraunces,serif;font-weight:900;flex:none}
+.item .grow{flex:1}.item small{color:var(--muted);display:block}
+.iconbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-weight:700;color:var(--terra)}
+.band{border-radius:28px;overflow:hidden;position:relative;min-height:300px;box-shadow:var(--shadow)}
+.band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kenburns 26s ease-in-out infinite alternate}
+.band .inner{position:relative;background:linear-gradient(90deg,rgba(36,18,7,.86),rgba(36,18,7,.25));color:#f7e8cf;padding:38px;min-height:300px;display:flex;flex-direction:column;justify-content:center;max-width:100%}
+.band h2{color:#fff;max-width:520px}.band p{max-width:520px;color:#f0dcb6}
+/* quiz/check/guides */
+.opt{display:block;width:100%;text-align:left;padding:14px 16px;margin:10px 0;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-weight:600}
+.opt.right{border-color:var(--olive);background:#eef0d8}.opt.wrong{border-color:var(--chilli);background:#f9e2dc}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--terra);flex:none;margin-top:2px}
+.check.done span{text-decoration:line-through;color:var(--muted)}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+details summary{font-family:Fraunces,serif;font-weight:700;font-size:19px;cursor:pointer}
+details p{color:var(--muted);margin-top:10px}
+.progress{height:12px;background:var(--paper2);border-radius:99px;overflow:hidden;margin:12px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--terra));transition:width .5s}
+footer{border-top:1px solid var(--line);padding:34px 20px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);background:var(--dark);color:#f7e8cf;padding:13px 22px;border-radius:99px;z-index:80;transition:transform .4s;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.coach{position:fixed;right:20px;bottom:20px;z-index:70;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px;width:min(340px,calc(100vw - 40px))}
+.coach h3{margin-bottom:6px}.coach p{color:var(--muted);font-size:15px}
+.coach .row{display:flex;gap:10px;margin-top:14px;align-items:center}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="intro" role="button" aria-label="Skip intro" tabindex="0">
+  <div class="lid" aria-hidden="true">P</div>
+  <h1 id="introTitle">PickleKit</h1>
+  <p>Achar, weighed right and kept safe — salt, oil, spice and time, all worked out before you cut.</p>
+  <div class="introbar"><i></i></div>
+  <small>Tap anywhere to skip</small>
+</div>
+
+<header><div class="nav">
+  <a class="logo" href="#top">Pickle<b>Kit</b></a>
+  <nav>
+    <a href="#shelf">Pick a pickle</a><a href="#scale">Batch scale</a><a href="#tools">Salt &amp; oil</a>
+    <a href="#timeline">Maturation</a><a href="#log">Jar log</a><a href="#guides">Guides</a>
+  </nav>
+</div></header>
+
+<main id="top">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">The preserve shelf</div>
+      <h1>Grandmother's achar, <em>weighed like science.</em></h1>
+      <p>Pick a pickle, say how many kilos, and PickleKit works out the salt, oil and spices to the gram — plus brine strength, the oil cover that keeps mould away, and the exact day your jar is ready.</p>
+      <button class="btn" onclick="document.getElementById('shelf').scrollIntoView({behavior:'smooth'})">Start with a jar</button>
+      <button class="btn ghost" onclick="document.getElementById('scale').scrollIntoView({behavior:'smooth'})">Weigh my batch</button>
+      <div class="stats">
+        <div class="stat"><b id="stRecipes">6</b><span>Recipes</span></div>
+        <div class="stat"><b id="stJars">3</b><span>Jars logged</span></div>
+        <div class="stat"><b id="stReady">0</b><span>Ready now</span></div>
+        <div class="stat"><b id="stBest">–</b><span>Quiz best</span></div>
+      </div>
+      <p class="helper" id="heroTip">In plain words: salt and oil are the preservatives. Get those two right and the jar looks after itself.</p>
+    </div>
+    <figure class="heroimg">
+      <img src="picklekit-hero.webp" alt="Glass jars of mango, lemon and mixed vegetable pickle on a wooden shelf" onerror="this.style.display='none'">
+      <figcaption>Mango, lemon and mixed veg — cloth lids, oil on top, patience inside.</figcaption>
+    </figure>
+  </div>
+
+  <section id="shelf" class="reveal">
+    <div class="eyebrow">Step 1 · Choose</div>
+    <h2>Pick a jar off the shelf</h2>
+    <p class="lede">Six dependable Indian pickles. Tap one and every calculator below retunes itself to that recipe — salt percentage, cure time and shelf life included.</p>
+    <div class="rail" id="jarRail" aria-label="Pickle recipes"></div>
+    <div class="shelf" aria-hidden="true"></div>
+  </section>
+
+  <section id="scale" class="reveal">
+    <div class="scale">
+      <div class="eyebrow" style="color:var(--amber)">Step 2 · Weigh</div>
+      <h2 id="scaleTitle">Raw mango batch</h2>
+      <p class="lede">Tell it the weight of prepared produce (washed, cut, surface-dried). Everything else follows the recipe ratio — no guessing with handfuls.</p>
+      <div class="grid g3" style="margin-top:22px">
+        <div class="field"><label for="kg">Produce weight (kg)</label><input id="kg" type="number" min="0.1" max="50" step="0.1" value="2"></div>
+        <div class="field"><label for="heat">Heat level</label>
+          <select id="heat"><option value="0.6">Mild — family friendly</option><option value="1" selected>Medium — classic</option><option value="1.5">Hot — chilli lovers</option><option value="2">Extra hot — brave only</option></select></div>
+        <div class="field"><label for="jarSize">Jar size (ml)</label>
+          <select id="jarSize"><option value="250">250 ml</option><option value="500" selected>500 ml</option><option value="750">750 ml</option><option value="1000">1 litre</option></select></div>
+      </div>
+      <div class="readout">
+        <div class="tile"><b id="outSalt">200 g</b><span>Salt — the preservative</span></div>
+        <div class="tile"><b id="outOil">500 ml</b><span>Mustard oil (or sesame)</span></div>
+        <div class="tile"><b id="outJars">5 jars</b><span id="outYield">About 2.3 litres of pickle</span></div>
+      </div>
+      <table aria-label="Ingredient weights">
+        <thead><tr><th>Ingredient</th><th>Per 1 kg</th><th>Your batch</th></tr></thead>
+        <tbody id="ingRows"></tbody>
+      </table>
+      <div class="note" id="scaleNote"></div>
+      <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn" id="copyBatch">Copy shopping list</button>
+        <button class="btn ghost" id="logBatch" style="color:var(--amber);border-color:var(--amber)">Log this batch as a jar</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tools" class="reveal">
+    <div class="eyebrow">Step 3 · Get the preservatives right</div>
+    <h2>Salt, brine and the oil blanket</h2>
+    <p class="lede">Three small calculators that prevent the three classic failures: too little salt, weak brine, and pickle poking out of the oil.</p>
+    <div class="grid g3" style="margin-top:24px">
+      <div class="card">
+        <h3 class="serif" style="font-size:24px">Salt checker</h3>
+        <p class="lede" style="margin:8px 0 16px">Already mixed a batch? Check its salt percentage.</p>
+        <div class="field"><label for="scProduce">Produce (g)</label><input id="scProduce" type="number" value="1000" min="1"></div>
+        <div class="field"><label for="scSalt">Salt added (g)</label><input id="scSalt" type="number" value="100" min="0"></div>
+        <div class="big" id="scPct">10.0%</div>
+        <p style="margin:10px 0"><span class="verdict good" id="scVerdict">Classic achar strength</span></p>
+        <p class="lede" id="scNote">Long-keeping oil pickles sit near 8–12% salt by produce weight.</p>
+      </div>
+      <div class="card">
+        <h3 class="serif" style="font-size:24px">Brine maker</h3>
+        <p class="lede" style="margin:8px 0 16px">For water-brined pickles — chillies, amla, raw mango in brine.</p>
+        <div class="field"><label for="brineL">Water (litres)</label><input id="brineL" type="number" value="1" min="0.1" step="0.1"></div>
+        <div class="field"><label>Strength</label>
+          <div class="seg" id="brineSeg">
+            <button data-brine="2">2% light</button><button data-brine="3" class="active">3% classic</button><button data-brine="5">5% strong</button>
+          </div></div>
+        <div class="big" id="brineSalt">30 g</div>
+        <p class="lede" id="brineNote" style="margin-top:10px">Dissolve fully, cool completely, then pour over. Everything must stay under the brine.</p>
+      </div>
+      <div class="card">
+        <h3 class="serif" style="font-size:24px">Oil cover</h3>
+        <p class="lede" style="margin:8px 0 16px">How much oil for a safe blanket on top of the jar?</p>
+        <div class="field"><label for="jarDia">Jar mouth width (cm)</label><input id="jarDia" type="number" value="10" min="3" max="30" step="0.5"></div>
+        <div class="field"><label for="coverCm">Oil depth on top (cm)</label><input id="coverCm" type="number" value="1.5" min="0.5" max="5" step="0.5"></div>
+        <div class="big" id="oilMl">118 ml</div>
+        <p class="lede" style="margin-top:10px">Keep 1–2 cm of oil above the pickle at all times. Top up with heated-then-cooled oil whenever pieces surface.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="timeline" class="reveal">
+    <div class="eyebrow">Step 4 · Wait well</div>
+    <h2>When is it ready?</h2>
+    <p class="lede">Pick the day you jarred it. PickleKit adds the cure time, the best-eating window and a sensible use-by for the selected recipe.</p>
+    <div class="card" style="margin-top:22px">
+      <div class="grid g2">
+        <div class="field"><label for="jarDate">Date jarred</label><input id="jarDate" type="date"></div>
+        <div class="field"><label>Storage</label>
+          <div class="seg" id="storeSeg"><button data-store="room" class="active">Cool dark shelf</button><button data-store="fridge">Fridge</button></div></div>
+      </div>
+      <div class="timeline">
+        <div class="step"><i>1</i><b>Jarred</b><span id="tJarred">—</span></div>
+        <div class="step"><i>2</i><b>Shake &amp; sun</b><span id="tShake">—</span></div>
+        <div class="step"><i>3</i><b>Ready to eat</b><span id="tReady">—</span></div>
+        <div class="step"><i>4</i><b>Use by</b><span id="tUseBy">—</span></div>
+      </div>
+      <p class="helper" id="tNote"></p>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="band">
+      <img src="picklekit-flatlay.webp" alt="Brass bowls of pickle spices beside raw mango, lemon and chillies" onerror="this.style.display='none'">
+      <div class="inner">
+        <div class="eyebrow" style="color:var(--amber)">The spice rule</div>
+        <h2>Dry spoon, dry jar, dry hands.</h2>
+        <p>Almost every spoiled pickle traces back to one drop of water. Sun-dry the produce, sterilise the jar, and never let a wet spoon near the batch — the guides below explain why.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="log" class="reveal">
+    <div class="eyebrow">Your shelf</div>
+    <h2>Jar log</h2>
+    <p class="lede">Every batch you make, with its ready date worked out. Stored only in this browser.</p>
+    <div class="grid g2" style="margin-top:22px;align-items:start">
+      <div class="card">
+        <div id="jarRows"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+          <button class="btn small" id="copyLog">Copy shelf summary</button>
+          <button class="btn small ghost" id="removeSamples">Remove samples</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="serif" style="font-size:24px;margin-bottom:14px">Add a jar</h3>
+        <div class="field"><label for="newName">Name</label><input id="newName" type="text" placeholder="e.g. Amla pickle, Diwali batch"></div>
+        <div class="field"><label for="newRecipe">Recipe</label><select id="newRecipe"></select></div>
+        <div class="field"><label for="newDate">Date jarred</label><input id="newDate" type="date"></div>
+        <button class="btn" id="addJar">Add to shelf</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="grid g2" style="align-items:start">
+      <div class="card">
+        <div class="eyebrow">Test yourself</div>
+        <h2 style="font-size:32px">Pickle master's quiz</h2>
+        <p class="lede" id="quizMeta">Six questions. Best score is saved.</p>
+        <div class="progress"><i id="quizBar" style="width:0%"></i></div>
+        <h3 class="serif" id="quizQ" style="font-size:23px;margin:12px 0"></h3>
+        <div id="quizOpts"></div>
+        <p class="lede" id="quizWhy" style="min-height:48px;margin-top:8px"></p>
+        <button class="btn small" id="quizNext" disabled>Next question</button>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Before you start</div>
+        <h2 style="font-size:32px">Jar-day checklist</h2>
+        <p class="lede" id="checkMeta">Tick as you go — it stays ticked.</p>
+        <div class="progress"><i id="checkBar" style="width:0%"></i></div>
+        <div id="checkRows"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="guides" class="reveal">
+    <div class="eyebrow">Plain-language guides</div>
+    <h2>Why pickles keep — and why they don't</h2>
+    <div class="grid g2" style="margin-top:22px;align-items:start" id="guideRows"></div>
+    <div class="card" style="margin-top:24px;text-align:center">
+      <h3 class="serif" style="font-size:26px">Start fresh</h3>
+      <p class="lede" style="margin:8px auto 16px">Erase the jar log, checklist and quiz score from this browser.</p>
+      <button class="btn ghost" id="eraseAll">Erase my data</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>PickleKit</strong> — achar, weighed right, kept safe. Built 28 December 2026.</p>
+  <p style="margin-top:6px">Ratios are dependable home-kitchen starting points, not a substitute for a trusted family recipe. If a jar smells off, fizzes oddly or grows mould, throw it out — never taste to test.</p>
+</footer>
+
+<div class="coach" id="coach" hidden>
+  <h3 class="serif" id="coachTitle"></h3><p id="coachText"></p>
+  <div class="row"><button class="btn small" id="coachNext">Next</button><button class="iconbtn" id="coachSkip">Skip tour</button><span class="lede" id="coachStep" style="margin-left:auto"></span></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var RECIPES=[
+ {id:"mango",name:"Raw Mango",sub:"Aam ka achar — the year-long keeper",color:"linear-gradient(160deg,#c1532e,#7c2716)",salt:100,oil:250,chilli:40,mustard:30,fenugreek:15,turmeric:15,hing:3,cure:14,shelf:12,note:"Sun the salted pieces 2–3 days before the oil goes in; shake the jar daily for the first week."},
+ {id:"lemon",name:"Lemon",sub:"Nimbu ka achar — softens into gold",color:"linear-gradient(160deg,#e8a33d,#b07d2b)",salt:120,oil:100,chilli:30,mustard:20,fenugreek:10,turmeric:10,hing:2,cure:21,shelf:12,note:"Lemons need the longest cure — the peel turns tender and the bitterness mellows by week three."},
+ {id:"mixed",name:"Mixed Veg",sub:"Carrot, cauliflower, beans, peas",color:"linear-gradient(160deg,#9e2b1e,#c1532e)",salt:60,oil:200,chilli:35,mustard:40,fenugreek:10,turmeric:12,hing:3,cure:7,shelf:6,note:"Blanch vegetables 1 minute, then dry completely. This one prefers the fridge after opening."},
+ {id:"chilli",name:"Green Chilli",sub:"Hari mirch — mustard-stuffed heat",color:"linear-gradient(160deg,#6b6a2f,#45451c)",salt:80,oil:150,chilli:10,mustard:50,fenugreek:20,turmeric:10,hing:2,cure:10,shelf:9,note:"Slit and de-seed for gentler heat; wear gloves — chilli oil on skin burns for hours."},
+ {id:"garlic",name:"Garlic",sub:"Lahsun ka achar — mellow and rich",color:"linear-gradient(160deg,#8a5a2b,#5f3a16)",salt:70,oil:250,chilli:40,mustard:25,fenugreek:10,turmeric:12,hing:3,cure:14,shelf:9,note:"Garlic turns sweet and jammy in oil. Keep every clove submerged — garlic in oil must stay acidic, salty and covered."},
+ {id:"onion",name:"Instant Onion",sub:"Sirka pyaaz — ready tomorrow",color:"linear-gradient(160deg,#b07d2b,#8a5f1d)",salt:30,oil:50,chilli:15,mustard:10,fenugreek:0,turmeric:5,hing:1,cure:1,shelf:1,note:"A quick pickle: add 100 ml vinegar per kg, refrigerate, and finish within a month."}
+];
+var ING=[["salt","Salt (rock or sea, non-iodised)","g"],["oil","Mustard / sesame oil","ml"],["chilli","Red chilli powder","g"],["mustard","Mustard seeds, split or ground","g"],["fenugreek","Fenugreek, coarsely ground","g"],["turmeric","Turmeric","g"],["hing","Asafoetida (hing)","g"]];
+var CHECKS=["Produce washed, cut and surface-dried in sun or fan","Jar and lid sterilised (boiling water, then fully dry)","Salt weighed — not guessed by handfuls","Spices dry-roasted and cooled before grinding","Oil heated till it just smokes, then cooled","Everything mixed with a clean, dry spoon","Pickle pressed down, oil covers by 1–2 cm","Jar labelled with name and date"];
+var GUIDES=[
+ ["Salt is the real preservative","Oil gets the credit, but salt does the preserving: it pulls water out of the produce and makes the jar hostile to spoilage microbes. Long-keeping oil pickles use roughly 8–12% salt by produce weight. Cut the salt for health and you must refrigerate and eat it sooner — that trade is fine, as long as you know you made it."],
+ ["Why the oil blanket matters","Mould needs air. A 1–2 cm layer of oil above the pickle seals the surface, which is why pieces poking out go fuzzy first. Check weekly for the first month and top up with oil that has been heated and cooled — raw mustard oil can taste harsh and carry moisture."],
+ ["Water is the enemy","One wet spoon can seed a whole jar with mould. Dry the produce after washing (sun or a fan for a few hours), sterilise and fully dry the jar, and always serve with a clean dry spoon. Never put a tasted piece back in the jar."],
+ ["Sun, shake, patience","The first week decides the jar. A few hours of sun daily warms the oil, drives out moisture and marries the spices; a daily shake keeps salt and oil evenly distributed. Most oil pickles are edible in a week and genuinely good after their full cure."],
+ ["When to throw it away","White film can be harmless yeast in some ferments, but in oil pickles treat fuzz, pink or black spots, slime, or a sour-rotten smell as a full stop. Do not scrape and keep the rest, and never taste to test. A lost jar is cheaper than a bad week."],
+ ["Storing and serving","Keep jars in a cool, dark cupboard; sunlight fades colour and turns oil rancid. Once opened, many families refrigerate — it slows everything down and the oil may cloud or set, which is normal. Always label with the date: memory lies, labels do not."]
+];
+var QUIZ=[
+ {q:"What actually preserves a long-keeping oil pickle?",o:["The oil alone","Salt, with oil sealing out air","The chilli heat"],a:1,why:"Salt pulls out water and stops spoilage microbes; oil mainly blocks air and mould."},
+ {q:"Roughly how much salt does classic mango achar use?",o:["2% of produce weight","10% of produce weight","30% of produce weight"],a:1,why:"Around 100 g per kilo — 10% — is the classic long-keeping ratio."},
+ {q:"A piece of pickle is poking out of the oil. What happens first?",o:["It gets spicier","It can grow mould","Nothing at all"],a:1,why:"Mould needs air. Keep everything under 1–2 cm of oil."},
+ {q:"Why heat mustard oil before pouring it on?",o:["To make it thinner","To drive off moisture and mellow the raw bite","To change its colour"],a:1,why:"Heating till it just smokes, then cooling, removes moisture and harshness."},
+ {q:"Your jar smells rotten and has black spots. You should…",o:["Scrape the top and keep the rest","Taste a little to check","Throw the whole jar away"],a:2,why:"Never taste to test. Mould threads run deeper than the visible spots."},
+ {q:"A 3% brine for 1 litre of water needs about…",o:["3 g salt","30 g salt","300 g salt"],a:1,why:"3% of 1000 g of water is 30 g — the classic brine strength."}
+];
+var state={recipe:"mango",brine:3,store:"room",jars:[],checks:{},best:null,samples:true,seen:false};
+function save(){try{localStorage.setItem("picklekit_v1",JSON.stringify(state))}catch(e){}}
+function load(){try{var s=JSON.parse(localStorage.getItem("picklekit_v1"));if(s)state=Object.assign(state,s)}catch(e){}}
+function daysAgo(n){var d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)}
+function seed(){if(state.jars.length)return;state.jars=[
+ {name:"Raw mango, summer batch",recipe:"mango",date:daysAgo(40),sample:true},
+ {name:"Lemon, small jar",recipe:"lemon",date:daysAgo(14),sample:true},
+ {name:"Mixed veg, winter",recipe:"mixed",date:daysAgo(3),sample:true}];save()}
+function recipe(id){return RECIPES.filter(function(r){return r.id===id})[0]||RECIPES[0]}
+function fmtDate(iso){var d=new Date(iso+"T00:00:00");return d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}
+function addDays(iso,n){var d=new Date(iso+"T00:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function addMonths(iso,n){var d=new Date(iso+"T00:00:00");d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,10)}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2600)}
+function copyText(txt,msg){function done(){toast(msg)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback()})}else fallback();function fallback(){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()}}
+function round1(n){return Math.round(n*10)/10}
+
+/* jar rail */
+function renderRail(){
+ $("jarRail").innerHTML=RECIPES.map(function(r){
+  return '<button class="jar'+(r.id===state.recipe?" active":"")+'" data-recipe="'+r.id+'" aria-pressed="'+(r.id===state.recipe)+'">'+
+  '<div class="swatch" style="background:'+r.color+'">'+r.name.charAt(0)+'</div><h3>'+r.name+'</h3><p>'+r.sub+'</p>'+
+  '<div class="meta">Salt '+r.salt+' g/kg · ready in '+r.cure+(r.cure===1?" day":" days")+' · keeps ~'+r.shelf+(r.shelf===1?" month":" months")+'</div></button>'}).join("");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-recipe]"),function(b){b.addEventListener("click",function(){state.recipe=b.getAttribute("data-recipe");save();renderRail();renderScale();renderTimeline()})});
+}
+/* scale */
+function batch(){
+ var r=recipe(state.recipe),kg=Math.max(0.1,parseFloat($("kg").value)||0),heat=parseFloat($("heat").value)||1;
+ var out={r:r,kg:kg,heat:heat};
+ ING.forEach(function(i){var v=r[i[0]]*kg;if(i[0]==="chilli")v*=heat;out[i[0]]=Math.round(v)});
+ out.yieldMl=Math.round(kg*900+out.oil);
+ out.jars=Math.max(1,Math.ceil(out.yieldMl/(parseFloat($("jarSize").value)||500)));
+ return out;
+}
+function renderScale(){
+ var b=batch(),r=b.r;
+ $("scaleTitle").textContent=r.name+" batch — "+round1(b.kg)+" kg";
+ $("outSalt").textContent=b.salt+" g";$("outOil").textContent=b.oil+" ml";
+ $("outJars").textContent=b.jars+(b.jars===1?" jar":" jars");
+ $("outYield").textContent="About "+round1(b.yieldMl/1000)+" litres of pickle";
+ $("ingRows").innerHTML=ING.map(function(i){
+   var per=r[i[0]];if(i[0]==="chilli")per=Math.round(per*b.heat);
+   return "<tr><td>"+i[1]+"</td><td>"+per+" "+i[2]+"</td><td>"+b[i[0]]+" "+i[2]+"</td></tr>"}).join("");
+ $("scaleNote").textContent=r.note+" Ready in about "+r.cure+(r.cure===1?" day":" days")+", keeps roughly "+r.shelf+(r.shelf===1?" month":" months")+" stored cool and dark.";
+}
+/* tools */
+function renderTools(){
+ var p=Math.max(1,parseFloat($("scProduce").value)||1),s=Math.max(0,parseFloat($("scSalt").value)||0),pct=s/p*100;
+ $("scPct").textContent=pct.toFixed(1)+"%";
+ var v=$("scVerdict"),n=$("scNote");
+ if(pct<5){v.textContent="Too light to keep";v.className="verdict warn";n.textContent="Under 5% salt will not preserve at room temperature — refrigerate and eat within weeks."}
+ else if(pct<8){v.textContent="Light — fridge pickle";v.className="verdict";n.textContent="5–8% works for shorter keeping, ideally refrigerated after opening."}
+ else if(pct<=12){v.textContent="Classic achar strength";v.className="verdict good";n.textContent="Long-keeping oil pickles sit near 8–12% salt by produce weight."}
+ else{v.textContent="Very salty";v.className="verdict warn";n.textContent="Above 12% keeps well but tastes harsh; balance with more produce next batch."}
+ var L=Math.max(0.1,parseFloat($("brineL").value)||0);
+ $("brineSalt").textContent=Math.round(L*1000*state.brine/100)+" g";
+ $("brineNote").textContent=state.brine+"% brine: dissolve fully in hot water, cool completely, then pour over. Everything must stay under the brine — weigh it down if pieces float.";
+ var dia=Math.max(1,parseFloat($("jarDia").value)||0),depth=Math.max(0,parseFloat($("coverCm").value)||0);
+ $("oilMl").textContent=Math.round(Math.PI*Math.pow(dia/2,2)*depth)+" ml";
+}
+/* timeline */
+function renderTimeline(){
+ var r=recipe(state.recipe),iso=$("jarDate").value||daysAgo(0);
+ var shelf=state.store==="fridge"?Math.round(r.shelf*1.5):r.shelf;
+ $("tJarred").textContent=fmtDate(iso);
+ $("tShake").textContent="Daily, till "+fmtDate(addDays(iso,Math.min(7,r.cure)));
+ $("tReady").textContent=fmtDate(addDays(iso,r.cure));
+ $("tUseBy").textContent=fmtDate(addMonths(iso,shelf));
+ $("tNote").textContent=r.name+" needs about "+r.cure+(r.cure===1?" day":" days")+" to cure. Best eating runs from "+fmtDate(addDays(iso,r.cure))+" for roughly "+shelf+(shelf===1?" month":" months")+(state.store==="fridge"?" in the fridge (oil may cloud — that is normal).":" on a cool dark shelf. Refrigerate after opening if your kitchen runs hot.");
+}
+/* log */
+function jarStatus(j){
+ var r=recipe(j.recipe),ready=addDays(j.date,r.cure),today=daysAgo(0);
+ var diff=Math.round((new Date(ready)-new Date(today))/86400000);
+ if(diff>0)return{label:"Ready in "+diff+(diff===1?" day":" days"),ready:false};
+ return{label:"Ready since "+fmtDate(ready),ready:true};
+}
+function renderLog(){
+ var readyCount=0;
+ $("jarRows").innerHTML=state.jars.length?state.jars.map(function(j,i){
+   var r=recipe(j.recipe),st=jarStatus(j);if(st.ready)readyCount++;
+   return '<div class="item"><div class="dot" style="background:'+r.color+'">'+r.name.charAt(0)+'</div><div class="grow"><strong>'+j.name+'</strong><small>'+r.name+' · jarred '+fmtDate(j.date)+' · '+st.label+'</small></div><button class="iconbtn" data-del="'+i+'" aria-label="Delete '+j.name+'">Delete</button></div>'}).join("")
+  :'<p class="lede">No jars yet. Make a batch above and log it, or add one by hand.</p>';
+ Array.prototype.forEach.call(document.querySelectorAll("[data-del]"),function(b){b.addEventListener("click",function(){state.jars.splice(parseInt(b.getAttribute("data-del"),10),1);save();renderLog();toast("Jar removed from your shelf.")})});
+ $("stJars").textContent=state.jars.length;$("stReady").textContent=readyCount;
+ $("heroTip").textContent=state.jars.length?("Your shelf holds "+state.jars.length+(state.jars.length===1?" jar":" jars")+", "+readyCount+" ready to eat. Salt and oil are the preservatives — get those two right and the jar looks after itself."):"In plain words: salt and oil are the preservatives. Get those two right and the jar looks after itself.";
+}
+/* quiz */
+var qi=0,qScore=0,qAnswered=false;
+function renderQuiz(){
+ if(qi>=QUIZ.length){
+   $("quizQ").textContent="You scored "+qScore+" of "+QUIZ.length;
+   $("quizOpts").innerHTML="";$("quizBar").style.width="100%";
+   $("quizWhy").textContent=qScore>=5?"Pickle master material. Your jars are in safe hands.":qScore>=3?"Solid shelf sense — the guides below fill the gaps.":"Every master started with one salty jar. Try again after the guides.";
+   $("quizNext").textContent="Play again";$("quizNext").disabled=false;
+   if(state.best===null||qScore>state.best){state.best=qScore;save()}
+   $("stBest").textContent=state.best+" / "+QUIZ.length;$("quizMeta").textContent="Best score: "+state.best+" of "+QUIZ.length+".";
+   return;
+ }
+ var q=QUIZ[qi];qAnswered=false;
+ $("quizMeta").textContent="Question "+(qi+1)+" of "+QUIZ.length+(state.best!==null?" · best "+state.best:"");
+ $("quizBar").style.width=(qi/QUIZ.length*100)+"%";
+ $("quizQ").textContent=q.q;$("quizWhy").textContent="";
+ $("quizNext").textContent=qi===QUIZ.length-1?"See my score":"Next question";$("quizNext").disabled=true;
+ $("quizOpts").innerHTML=q.o.map(function(o,i){return '<button class="opt" data-q="'+i+'">'+o+'</button>'}).join("");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-q]"),function(b){b.addEventListener("click",function(){
+   if(qAnswered)return;qAnswered=true;var pick=parseInt(b.getAttribute("data-q"),10);
+   if(pick===q.a){qScore++;b.classList.add("right")}else{b.classList.add("wrong");document.querySelectorAll("[data-q]")[q.a].classList.add("right")}
+   $("quizWhy").textContent=q.why;$("quizNext").disabled=false;
+ })});
+}
+/* checklist + guides */
+function renderChecks(){
+ var done=CHECKS.filter(function(c,i){return state.checks[i]}).length;
+ $("checkRows").innerHTML=CHECKS.map(function(c,i){return '<label class="check'+(state.checks[i]?" done":"")+'"><input type="checkbox" data-check="'+i+'"'+(state.checks[i]?" checked":"")+'><span>'+c+'</span></label>'}).join("");
+ $("checkBar").style.width=(done/CHECKS.length*100)+"%";
+ $("checkMeta").textContent=done+" of "+CHECKS.length+" done"+(done===CHECKS.length?" — jar with confidence.":". Tick as you go; it stays ticked.");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-check]"),function(cb){cb.addEventListener("change",function(){state.checks[cb.getAttribute("data-check")]=cb.checked;save();renderChecks()})});
+}
+function renderGuides(){$("guideRows").innerHTML=GUIDES.map(function(g){return "<details><summary>"+g[0]+"</summary><p>"+g[1]+"</p></details>"}).join("")}
+/* coach */
+var COACH=[["Pick a jar","Tap a recipe on the shelf — every calculator retunes to it."],["Weigh the batch","Enter your kilos and get salt, oil and spices to the gram."],["Log and wait","Log the jar and PickleKit tells you the day it is ready."]];
+var ci=0;
+function showCoach(){if(state.seen)return;$("coach").hidden=false;$("coachTitle").textContent=COACH[ci][0];$("coachText").textContent=COACH[ci][1];$("coachStep").textContent=(ci+1)+" / "+COACH.length;$("coachNext").textContent=ci===COACH.length-1?"Start pickling":"Next"}
+function endCoach(){state.seen=true;save();$("coach").hidden=true}
+/* intro */
+(function(){
+ var title=$("introTitle");title.innerHTML=title.textContent.split("").map(function(c,i){return '<span style="animation-delay:'+(i*0.07)+'s">'+c+"</span>"}).join("");
+ var quick=false;try{quick=!!localStorage.getItem("picklekit_v1")}catch(e){}
+ var intro=$("intro"),gone=false;
+ function dismiss(){if(gone)return;gone=true;intro.classList.add("gone");setTimeout(showCoach,350)}
+ intro.addEventListener("click",dismiss);
+ intro.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" ")dismiss()});
+ setTimeout(dismiss,quick?1100:2900);
+})();
+/* wire */
+load();seed();
+$("jarDate").value=daysAgo(0);$("newDate").value=daysAgo(0);
+$("newRecipe").innerHTML=RECIPES.map(function(r){return '<option value="'+r.id+'">'+r.name+'</option>'}).join("");
+$("stRecipes").textContent=RECIPES.length;
+if(state.best!==null)$("stBest").textContent=state.best+" / "+QUIZ.length;
+renderRail();renderScale();renderTools();renderTimeline();renderLog();renderQuiz();renderChecks();renderGuides();
+["kg","heat","jarSize"].forEach(function(id){$(id).addEventListener("input",renderScale);$(id).addEventListener("change",renderScale)});
+["scProduce","scSalt","brineL","jarDia","coverCm"].forEach(function(id){$(id).addEventListener("input",renderTools)});
+Array.prototype.forEach.call(document.querySelectorAll("[data-brine]"),function(b){b.addEventListener("click",function(){state.brine=parseFloat(b.getAttribute("data-brine"));document.querySelectorAll("[data-brine]").forEach(function(x){x.classList.toggle("active",x===b)});save();renderTools()})});
+Array.prototype.forEach.call(document.querySelectorAll("[data-store]"),function(b){b.addEventListener("click",function(){state.store=b.getAttribute("data-store");document.querySelectorAll("[data-store]").forEach(function(x){x.classList.toggle("active",x===b)});save();renderTimeline()})});
+$("jarDate").addEventListener("change",renderTimeline);
+$("copyBatch").addEventListener("click",function(){var b=batch();var lines=[b.r.name+" pickle — "+round1(b.kg)+" kg batch"];ING.forEach(function(i){lines.push(i[1]+": "+b[i[0]]+" "+i[2])});lines.push("Jars needed: "+b.jars+" × "+$("jarSize").value+" ml","Ready in about "+b.r.cure+" days");copyText(lines.join("\n"),"Shopping list copied.")});
+$("logBatch").addEventListener("click",function(){var b=batch();state.jars.unshift({name:b.r.name+", "+round1(b.kg)+" kg batch",recipe:b.r.id,date:daysAgo(0)});save();renderLog();toast("Logged. Ready around "+fmtDate(addDays(daysAgo(0),b.r.cure))+".")});
+$("addJar").addEventListener("click",function(){var name=$("newName").value.trim()||recipe($("newRecipe").value).name+" pickle";state.jars.unshift({name:name,recipe:$("newRecipe").value,date:$("newDate").value||daysAgo(0)});$("newName").value="";save();renderLog();toast("Added to your shelf.")});
+$("copyLog").addEventListener("click",function(){var lines=state.jars.map(function(j){return j.name+" — jarred "+fmtDate(j.date)+", "+jarStatus(j).label.toLowerCase()});copyText(lines.length?lines.join("\n"):"No jars logged yet.","Shelf summary copied.")});
+$("removeSamples").addEventListener("click",function(){var before=state.jars.length;state.jars=state.jars.filter(function(j){return !j.sample});save();renderLog();toast(before===state.jars.length?"No samples left to remove.":"Samples removed. Your own jars stay.")});
+$("quizNext").addEventListener("click",function(){if(qi>=QUIZ.length){qi=0;qScore=0}else qi++;renderQuiz()});
+$("coachNext").addEventListener("click",function(){ci++;if(ci>=COACH.length)endCoach();else showCoach()});
+$("coachSkip").addEventListener("click",endCoach);
+var eraseArmed=false;
+$("eraseAll").addEventListener("click",function(){if(!eraseArmed){eraseArmed=true;this.textContent="Tap again to erase everything";setTimeout(function(){eraseArmed=false;$("eraseAll").textContent="Erase my data"},4000);return}try{localStorage.removeItem("picklekit_v1")}catch(e){}state={recipe:"mango",brine:3,store:"room",jars:[],checks:{},best:null,samples:true,seen:true};seed();state.jars=[];save();qi=0;qScore=0;renderRail();renderScale();renderTools();renderTimeline();renderLog();renderQuiz();renderChecks();$("stBest").textContent="–";this.textContent="Erase my data";eraseArmed=false;toast("All PickleKit data erased from this browser.")});
+if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add("in")})},{threshold:0.08});document.querySelectorAll(".reveal").forEach(function(el){io.observe(el)})}
+else document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in")});
+</script>
+</body>
+</html>
